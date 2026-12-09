@@ -47,7 +47,7 @@ Requirements:
             max_output_tokens=4000,
             store=False
         )
-        return response.output_texts
+        return response.output_text
     except OpenAIError:
         raise RuntimeError("OpenAI API request failed.") from None
     

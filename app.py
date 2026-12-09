@@ -54,6 +54,11 @@ if st.button("Analyse Python Code"):
 
             st.subheader("2. AI Code Review")
             st.markdown(review_result)
+            with st.spinner("Generating unit tests..."):
+                generated_tests = generate_tests(source_code)
+
+            st.subheader("3. Generated Unit Tests")
+            st.code(generated_tests, language="python")
 
         except SyntaxError as error:
             st.error(
