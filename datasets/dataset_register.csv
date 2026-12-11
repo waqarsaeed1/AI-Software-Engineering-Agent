@@ -1,0 +1,3 @@
+Sample_ID,Dataset,Algorithm,Version,Source_URL,Known_Defect,Expected_Reference_Passed,Total_Reference_Tests
+QB001,QuixBugs,GCD,Buggy,https://github.com/jkoppel/QuixBugs/blob/master/python_programs/gcd.py,Incorrect recursive arguments,1,6
+QB002,QuixBugs,GCD,Corrected,https://github.com/jkoppel/QuixBugs/blob/master/correct_python_programs/gcd.py,Original defect corrected,6,6

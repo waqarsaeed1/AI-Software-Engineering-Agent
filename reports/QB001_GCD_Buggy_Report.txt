@@ -1,0 +1,463 @@
+AI SOFTWARE ENGINEERING AGENT
+============================================
+
+Date and Time: 2026-12-10T14:19:30.255498+00:00
+
+1. SUBMITTED PYTHON CODE
+--------------------------------------------
+def gcd(a, b):
+    if b == 0:
+        return a
+    else:
+        return gcd(a % b, b)
+
+
+2. AI CODE REVIEW
+--------------------------------------------
+Here are the main issues in the submitted Python function:
+
+### 1) Incorrect Euclidean step
+- **Severity:** High
+- **Location:** `return gcd(a % b, b)`
+- **Explanation:** The recursive step is wrong. In the Euclidean algorithm, the next call should be `gcd(b, a % b)`, not `gcd(a % b, b)`. As written, for many inputs the recursion will not converge correctly and may loop indefinitely or return incorrect results.
+- **Recommended improvement:** Swap the arguments:
+  ```python
+  def gcd(a, b):
+      if b == 0:
+          return a
+      return gcd(b, a % b)
+  ```
+
+### 2) No handling for negative inputs
+- **Severity:** Medium
+- **Location:** Entire function logic
+- **Explanation:** If either input is negative, Python’s modulo behavior with negatives can produce results that are mathematically valid but may lead to unexpected recursion paths or a negative gcd result. A gcd is typically defined as non-negative.
+- **Recommended improvement:** Normalize inputs or return `abs(a)` at the base case:
+  ```python
+  def gcd(a, b):
+      a, b = abs(a), abs(b)
+      while b != 0:
+          a, b = b, a % b
+      return a
+  ```
+
+### 3) Recursive implementation may hit recursion depth limits
+- **Severity:** Low to Medium
+- **Location:** `return gcd(...)`
+- **Explanation:** For large inputs, recursion can cause a `RecursionError` in Python, even though the algorithm itself is efficient.
+- **Recommended improvement:** Use an iterative implementation instead of recursion.
+
+### 4) Missing input validation / type assumptions
+- **Severity:** Low
+- **Location:** Function signature and body
+- **Explanation:** The function assumes `a` and `b` support `%` and comparison with zero. Passing non-integer types, booleans, or custom objects may produce incorrect behavior or exceptions.
+- **Recommended improvement:** Either document that the function expects integers or validate inputs explicitly.
+
+### Suggested corrected version
+```python
+def gcd(a, b):
+    a, b = abs(a), abs(b)
+    while b != 0:
+        a, b = b, a % b
+    return a
+```
+
+3. GENERATED UNIT TESTS
+--------------------------------------------
+import pytest
+
+from submitted_code import gcd
+
+
+def test_gcd_when_second_argument_is_zero_returns_first_argument():
+    assert gcd(10, 0) == 10
+
+
+def test_gcd_of_equal_numbers_returns_same_number():
+    assert gcd(12, 12) == 12
+
+
+def test_gcd_of_coprime_numbers_returns_one():
+    assert gcd(14, 15) == 1
+
+
+def test_gcd_of_positive_numbers():
+    assert gcd(48, 18) == 6
+
+
+def test_gcd_with_zero_first_argument_returns_second_argument():
+    assert gcd(0, 7) == 7
+
+
+def test_gcd_with_both_zero_returns_zero():
+    assert gcd(0, 0) == 0
+
+
+def test_gcd_with_negative_first_argument_propagates_negative_result():
+    assert gcd(-12, 0) == -12
+
+
+def test_gcd_with_negative_second_argument_recurses_and_returns_result():
+    assert gcd(12, -4) == -4
+
+
+def test_gcd_with_both_negative_arguments():
+    assert gcd(-12, -8) == -4
+
+
+def test_gcd_with_non_integer_arguments_raises_type_error():
+    with pytest.raises(TypeError):
+        gcd(3.5, 2)
+
+4. AUTOMATED TEST EXECUTION
+--------------------------------------------
+Execution Environment: Docker
+Exit Code: 1
+
+Pytest Output:
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /app
+collecting ... collected 10 items
+
+test_submitted_code.py::test_gcd_when_second_argument_is_zero_returns_first_argument PASSED [ 10%]
+test_submitted_code.py::test_gcd_of_equal_numbers_returns_same_number FAILED [ 20%]
+test_submitted_code.py::test_gcd_of_coprime_numbers_returns_one FAILED   [ 30%]
+test_submitted_code.py::test_gcd_of_positive_numbers FAILED              [ 40%]
+test_submitted_code.py::test_gcd_with_zero_first_argument_returns_second_argument FAILED [ 50%]
+test_submitted_code.py::test_gcd_with_both_zero_returns_zero PASSED      [ 60%]
+test_submitted_code.py::test_gcd_with_negative_first_argument_propagates_negative_result PASSED [ 70%]
+test_submitted_code.py::test_gcd_with_negative_second_argument_recurses_and_returns_result FAILED [ 80%]
+test_submitted_code.py::test_gcd_with_both_negative_arguments FAILED     [ 90%]
+test_submitted_code.py::test_gcd_with_non_integer_arguments_raises_type_error FAILED [100%]
+
+=================================== FAILURES ===================================
+________________ test_gcd_of_equal_numbers_returns_same_number _________________
+
+    def test_gcd_of_equal_numbers_returns_same_number():
+>       assert gcd(12, 12) == 12
+               ^^^^^^^^^^^
+
+test_submitted_code.py:11: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+E   RecursionError: maximum recursion depth exceeded
+!!! Recursion detected (same locals & position)
+___________________ test_gcd_of_coprime_numbers_returns_one ____________________
+
+    def test_gcd_of_coprime_numbers_returns_one():
+>       assert gcd(14, 15) == 1
+               ^^^^^^^^^^^
+
+test_submitted_code.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+E   RecursionError: maximum recursion depth exceeded
+!!! Recursion detected (same locals & position)
+_________________________ test_gcd_of_positive_numbers _________________________
+
+    def test_gcd_of_positive_numbers():
+>       assert gcd(48, 18) == 6
+               ^^^^^^^^^^^
+
+test_submitted_code.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+E   RecursionError: maximum recursion depth exceeded
+!!! Recursion detected (same locals & position)
+__________ test_gcd_with_zero_first_argument_returns_second_argument ___________
+
+    def test_gcd_with_zero_first_argument_returns_second_argument():
+>       assert gcd(0, 7) == 7
+               ^^^^^^^^^
+
+test_submitted_code.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+E   RecursionError: maximum recursion depth exceeded
+!!! Recursion detected (same locals & position)
+______ test_gcd_with_negative_second_argument_recurses_and_returns_result ______
+
+    def test_gcd_with_negative_second_argument_recurses_and_returns_result():
+>       assert gcd(12, -4) == -4
+               ^^^^^^^^^^^
+
+test_submitted_code.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+E   RecursionError: maximum recursion depth exceeded
+!!! Recursion detected (same locals & position)
+____________________ test_gcd_with_both_negative_arguments _____________________
+
+    def test_gcd_with_both_negative_arguments():
+>       assert gcd(-12, -8) == -4
+               ^^^^^^^^^^^^
+
+test_submitted_code.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+E   RecursionError: maximum recursion depth exceeded
+!!! Recursion detected (same locals & position)
+____________ test_gcd_with_non_integer_arguments_raises_type_error _____________
+
+    def test_gcd_with_non_integer_arguments_raises_type_error():
+        with pytest.raises(TypeError):
+>           gcd(3.5, 2)
+
+test_submitted_code.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+E   RecursionError: maximum recursion depth exceeded
+!!! Recursion detected (same locals & position)
+=========================== short test summary info ============================
+FAILED test_submitted_code.py::test_gcd_of_equal_numbers_returns_same_number
+FAILED test_submitted_code.py::test_gcd_of_coprime_numbers_returns_one - Recu...
+FAILED test_submitted_code.py::test_gcd_of_positive_numbers - RecursionError:...
+FAILED test_submitted_code.py::test_gcd_with_zero_first_argument_returns_second_argument
+FAILED test_submitted_code.py::test_gcd_with_negative_second_argument_recurses_and_returns_result
+FAILED test_submitted_code.py::test_gcd_with_both_negative_arguments - Recurs...
+FAILED test_submitted_code.py::test_gcd_with_non_integer_arguments_raises_type_error
+========================= 7 failed, 3 passed in 0.53s ==========================
+
+
+Execution Errors:
+
+
+5. AUTOMATED RESULT ANALYSIS
+--------------------------------------------
+Status: Failed
+
+Analysis:
+One or more unit tests failed. The submitted code or generated tests may contain logical errors.
+
+Recommendation:
+Investigate failed assertions and determine whether the source code or tests require correction.
+
+6. AUTONOMOUS AGENT DECISION
+--------------------------------------------
+Next Action: investigate_failures
+Automatic Retries: 0
+
+7. INITIAL EXECUTION RESULTS
+--------------------------------------------
+Exit Code: 1
+
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /app
+collecting ... collected 10 items
+
+test_submitted_code.py::test_gcd_when_second_argument_is_zero_returns_first_argument PASSED [ 10%]
+test_submitted_code.py::test_gcd_of_equal_numbers_returns_same_number FAILED [ 20%]
+test_submitted_code.py::test_gcd_of_coprime_numbers_returns_one FAILED   [ 30%]
+test_submitted_code.py::test_gcd_of_positive_numbers FAILED              [ 40%]
+test_submitted_code.py::test_gcd_with_zero_first_argument_returns_second_argument FAILED [ 50%]
+test_submitted_code.py::test_gcd_with_both_zero_returns_zero PASSED      [ 60%]
+test_submitted_code.py::test_gcd_with_negative_first_argument_propagates_negative_result PASSED [ 70%]
+test_submitted_code.py::test_gcd_with_negative_second_argument_recurses_and_returns_result FAILED [ 80%]
+test_submitted_code.py::test_gcd_with_both_negative_arguments FAILED     [ 90%]
+test_submitted_code.py::test_gcd_with_non_integer_arguments_raises_type_error FAILED [100%]
+
+=================================== FAILURES ===================================
+________________ test_gcd_of_equal_numbers_returns_same_number _________________
+
+    def test_gcd_of_equal_numbers_returns_same_number():
+>       assert gcd(12, 12) == 12
+               ^^^^^^^^^^^
+
+test_submitted_code.py:11: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+E   RecursionError: maximum recursion depth exceeded
+!!! Recursion detected (same locals & position)
+___________________ test_gcd_of_coprime_numbers_returns_one ____________________
+
+    def test_gcd_of_coprime_numbers_returns_one():
+>       assert gcd(14, 15) == 1
+               ^^^^^^^^^^^
+
+test_submitted_code.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+E   RecursionError: maximum recursion depth exceeded
+!!! Recursion detected (same locals & position)
+_________________________ test_gcd_of_positive_numbers _________________________
+
+    def test_gcd_of_positive_numbers():
+>       assert gcd(48, 18) == 6
+               ^^^^^^^^^^^
+
+test_submitted_code.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+E   RecursionError: maximum recursion depth exceeded
+!!! Recursion detected (same locals & position)
+__________ test_gcd_with_zero_first_argument_returns_second_argument ___________
+
+    def test_gcd_with_zero_first_argument_returns_second_argument():
+>       assert gcd(0, 7) == 7
+               ^^^^^^^^^
+
+test_submitted_code.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+E   RecursionError: maximum recursion depth exceeded
+!!! Recursion detected (same locals & position)
+______ test_gcd_with_negative_second_argument_recurses_and_returns_result ______
+
+    def test_gcd_with_negative_second_argument_recurses_and_returns_result():
+>       assert gcd(12, -4) == -4
+               ^^^^^^^^^^^
+
+test_submitted_code.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+E   RecursionError: maximum recursion depth exceeded
+!!! Recursion detected (same locals & position)
+____________________ test_gcd_with_both_negative_arguments _____________________
+
+    def test_gcd_with_both_negative_arguments():
+>       assert gcd(-12, -8) == -4
+               ^^^^^^^^^^^^
+
+test_submitted_code.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+E   RecursionError: maximum recursion depth exceeded
+!!! Recursion detected (same locals & position)
+____________ test_gcd_with_non_integer_arguments_raises_type_error _____________
+
+    def test_gcd_with_non_integer_arguments_raises_type_error():
+        with pytest.raises(TypeError):
+>           gcd(3.5, 2)
+
+test_submitted_code.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+submitted_code.py:5: in gcd
+    return gcd(a % b, b)
+           ^^^^^^^^^^^^^
+E   RecursionError: maximum recursion depth exceeded
+!!! Recursion detected (same locals & position)
+=========================== short test summary info ============================
+FAILED test_submitted_code.py::test_gcd_of_equal_numbers_returns_same_number
+FAILED test_submitted_code.py::test_gcd_of_coprime_numbers_returns_one - Recu...
+FAILED test_submitted_code.py::test_gcd_of_positive_numbers - RecursionError:...
+FAILED test_submitted_code.py::test_gcd_with_zero_first_argument_returns_second_argument
+FAILED test_submitted_code.py::test_gcd_with_negative_second_argument_recurses_and_returns_result
+FAILED test_submitted_code.py::test_gcd_with_both_negative_arguments - Recurs...
+FAILED test_submitted_code.py::test_gcd_with_non_integer_arguments_raises_type_error
+========================= 7 failed, 3 passed in 0.53s ==========================
+
+
+
+
+8. AGENT ACTIVITY LOG
+--------------------------------------------
+Starting AI code review.
+Generating unit tests.
+Executing tests inside Docker.
+Analysing execution results.
+Failed tests detected. Investigation required.
+Agent workflow completed.
+
+============================================
+END OF REPORT
+============================================

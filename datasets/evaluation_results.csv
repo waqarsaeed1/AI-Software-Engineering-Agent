@@ -1,0 +1,2 @@
+Experiment_ID,Sample_ID,Known_Defect_Present,AI_Detected_Known_Defect,Classification,Generated_Tests,Passed_Tests,Failed_Tests,Errors,Execution_Time,Agent_Decision,Report_File
+EXP001,QB001,Yes,Yes,TP,10,3,7,0,0.53,investigate_failures,QB001_GCD_Buggy_Report.txt
